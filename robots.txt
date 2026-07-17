@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://menuiserie.wahl-bi-consulting.ch/sitemap.xml
