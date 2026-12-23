@@ -157,7 +157,9 @@
   }
   .nav-links a:hover{color:var(--parchemin);background:rgba(201,161,90,.08)}
   .nav-cta{margin-left:.5rem}
-  .nav-cta .btn{padding:.62rem 1.15rem;font-size:.9rem}
+  /* .nav-links a imposait au bouton le texte clair des liens sur fond laiton (1,17:1) */
+  .nav-cta .btn{padding:.62rem 1.15rem;font-size:.9rem;color:var(--fg)}
+  .nav-cta .btn:hover{color:var(--fg);background:var(--bg)}
 
   .burger{display:none;background:none;border:1px solid var(--hairline-fort);border-radius:9px;
     width:44px;height:44px;cursor:pointer;color:var(--parchemin);align-items:center;justify-content:center}
