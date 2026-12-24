@@ -220,3 +220,6 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 32px; border: 2px s
 }
 @media (max-width: 360px) { .debit :is(th, td) { padding-left: 5px; font-size: .875rem; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+/* Écran large mais bas (portable) : le bouton et le curseur gardent chacun leur place */
+@media (min-width: 760px) and (max-height: 800px) { .seuil h1 { font-size: clamp(2.3rem, 3.7vw, 3.4rem); } .seuil-texte p { margin-block: 14px 16px; } .ouvrir { bottom: 18px; } }
+@media (min-width: 760px) and (max-height: 700px) { .ouvrir p { display: none; } }
