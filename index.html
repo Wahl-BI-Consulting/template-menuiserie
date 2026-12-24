@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <title>Boiserie du Vallon : menuiserie à Sainte-Croix (VD)</title>
-<meta name="description" content="Cuisines, escaliers, bibliothèques et tables fabriqués à Sainte-Croix depuis 1978. Dessinez votre bibliothèque en ligne : cotes, débit et poids du bois.">
+<meta name="description" content="Cuisines, escaliers, bibliothèques et tables fabriqués à Sainte-Croix depuis 1978. Dessinez votre bibliothèque dans votre pièce et imprimez la feuille cotée.">
 <link rel="canonical" href="https://menuiserie.wahl-bi-consulting.ch/">
 <meta name="theme-color" content="#F4F4F1">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M0 0h32v32H0z' fill='%23B98F5E'/%3E%3Cpath d='M0 0h12l4 5v5l-4 5 4 5v5l-4 7H0z' fill='%235A3A28'/%3E%3Cpath d='M12 0l5 6v4l-5 5V0zM12 15l5 6v5l-5 6V15z' fill='%23B98F5E'/%3E%3C/svg%3E">
@@ -14,7 +14,7 @@
 <meta property="og:site_name" content="Boiserie du Vallon">
 <meta property="og:url" content="https://menuiserie.wahl-bi-consulting.ch/">
 <meta property="og:title" content="Boiserie du Vallon : menuiserie à Sainte-Croix (VD)">
-<meta property="og:description" content="Cuisines, escaliers, bibliothèques et tables fabriqués à Sainte-Croix depuis 1978. Dessinez votre bibliothèque en ligne : cotes, débit et poids du bois.">
+<meta property="og:description" content="Cuisines, escaliers, bibliothèques et tables fabriqués à Sainte-Croix depuis 1978. Dessinez votre bibliothèque dans votre pièce et imprimez la feuille cotée.">
 <meta property="og:image" content="https://menuiserie.wahl-bi-consulting.ch/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -23,6 +23,8 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="modulepreload" href="/bois.js">
 <link rel="modulepreload" href="/meubles.js">
+<link rel="modulepreload" href="/feuille.js">
+<link rel="modulepreload" href="/qr.js">
 <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -57,21 +59,29 @@
 </section>
 
 <section class="dessin" id="dessiner" aria-labelledby="t-dessin">
-  <div class="dessin-titre"><h2 id="t-dessin">Dessinez votre bibliothèque</h2><p>Le meuble se construit sous vos yeux, en bois massif de 22 mm. La liste des pièces à scier est juste au millimètre.</p></div>
+  <div class="dessin-titre"><h2 id="t-dessin">Dessinez votre bibliothèque</h2><p>Le meuble se place dans votre pièce, à l’échelle. Il en sort une feuille d’atelier cotée au millimètre, à imprimer ou à envoyer par un lien.</p></div>
   <noscript><p class="mot">L’outil de dessin a besoin de JavaScript. Pour un projet de bibliothèque, l’atelier répond au +41 24 000 00 00.</p></noscript>
   <form id="biblio" class="biblio" hidden novalidate>
-    <div class="vue"><canvas id="meuble" aria-hidden="true"></canvas><svg id="cotes" aria-hidden="true"></svg><div class="cotes-vue" role="group" aria-label="Côté montré"><button type="button" data-angle="-0.62" aria-pressed="true">Gauche</button><button type="button" data-angle="0" aria-pressed="false">Face</button><button type="button" data-angle="0.62" aria-pressed="false">Droite</button></div></div>
+    <div class="poste">
+    <div class="vue"><canvas id="meuble" aria-hidden="true"></canvas><svg id="cotes" aria-hidden="true"></svg><div class="cotes-vue" role="group" aria-label="Côté montré"><button type="button" data-angle="-0.62" aria-pressed="true">Gauche</button><button type="button" data-angle="0" aria-pressed="false">Face</button><button type="button" data-angle="0.62" aria-pressed="false">Droite</button></div><div class="mot" id="alerte" role="status" hidden></div></div>
     <div class="outils">
       <fieldset class="bloc"><legend>Dimensions</legend><div class="mesure"><label for="larg">Largeur</label><output id="larg-v" for="larg">240 cm</output><input id="larg" type="range" min="60" max="360" step="1" value="240"></div><div class="mesure"><label for="haut">Hauteur</label><output id="haut-v" for="haut">220 cm</output><input id="haut" type="range" min="80" max="260" step="1" value="220"></div><div class="mesure"><label for="prof">Profondeur</label><output id="prof-v" for="prof">32 cm</output><input id="prof" type="range" min="20" max="45" step="1" value="32"></div></fieldset>
-      <fieldset class="bloc"><legend>Rangement</legend><div class="pas" role="group" aria-labelledby="col-n"><span id="col-n">Colonnes</span><button type="button" data-pas="col" data-d="-1" aria-label="Colonnes : une de moins">−</button><output id="col">3</output><button type="button" data-pas="col" data-d="1" aria-label="Colonnes : une de plus">+</button></div><div class="pas" role="group" aria-labelledby="tab-n"><span id="tab-n">Tablettes par colonne</span><button type="button" data-pas="tab" data-d="-1" aria-label="Tablettes par colonne : une de moins">−</button><output id="tab">5</output><button type="button" data-pas="tab" data-d="1" aria-label="Tablettes par colonne : une de plus">+</button></div>
-        <label class="bascule"><input type="checkbox" id="portes" checked><span>Bas fermé par des portes</span></label>
-        <label class="bascule"><input type="checkbox" id="livres" checked><span>Montrer quelques livres</span></label></fieldset>
       <fieldset class="bloc essences-choix"><legend>Essence</legend><label><input type="radio" name="essence" value="chene" checked><canvas data-echantillon="chene" aria-hidden="true"></canvas><span>Chêne</span></label><label><input type="radio" name="essence" value="noyer"><canvas data-echantillon="noyer" aria-hidden="true"></canvas><span>Noyer</span></label><label><input type="radio" name="essence" value="frene"><canvas data-echantillon="frene" aria-hidden="true"></canvas><span>Frêne</span></label><label><input type="radio" name="essence" value="cerisier"><canvas data-echantillon="cerisier" aria-hidden="true"></canvas><span>Cerisier</span></label><label><input type="radio" name="essence" value="erable"><canvas data-echantillon="erable" aria-hidden="true"></canvas><span>Érable</span></label></fieldset>
+      <fieldset class="bloc"><legend>Rangement</legend><div class="pas" role="group" aria-labelledby="col-n"><span id="col-n">Colonnes</span><button type="button" data-pas="col" data-d="-1" aria-label="Colonnes : une de moins">−</button><output id="col">3</output><button type="button" data-pas="col" data-d="1" aria-label="Colonnes : une de plus">+</button></div><div class="pas" role="group" aria-labelledby="tab-n"><span id="tab-n">Tablettes par colonne</span><button type="button" data-pas="tab" data-d="-1" aria-label="Tablettes par colonne : une de moins">−</button><output id="tab">5</output><button type="button" data-pas="tab" data-d="1" aria-label="Tablettes par colonne : une de plus">+</button></div>
+        <label class="bascule"><input type="checkbox" id="portes" checked><span>Bas fermé par des portes</span></label></fieldset>
+      <fieldset class="bloc"><legend>Votre pièce</legend><div class="mesure"><label for="mur">Largeur du mur</label><output id="mur-v" for="mur">400 cm</output><input id="mur" type="range" min="100" max="600" step="1" value="400"></div><div class="mesure"><label for="plaf">Hauteur sous plafond</label><output id="plaf-v" for="plaf">250 cm</output><input id="plaf" type="range" min="200" max="350" step="1" value="250"></div>
+        <p class="place" id="place" aria-live="polite"></p>
+        <label class="bascule"><input type="checkbox" id="livres" checked><span>Livres et silhouette de 1,70 m</span></label></fieldset>
     </div>
-    <div class="mot" id="alerte" role="status" hidden></div>
-    <div class="debit">
-      <div class="debit-dit"><h3>Le débit</h3><p id="debit-dit" aria-live="polite"></p><p class="fin">Bois net, sans les chutes. Meuble sans fond, fixé au mur. Poids calculé avec la masse volumique usuelle de l’essence.</p><a class="action" href="#devis">Joindre à une demande de devis</a></div>
-      <table><caption>Pièces à scier, en millimètres</caption><thead><tr><th scope="col">Pièce</th><th scope="col">Nombre</th><th scope="col">Longueur</th><th scope="col">Largeur</th><th scope="col">Épaisseur</th></tr></thead><tbody id="debit"></tbody></table>
+    </div>
+    <div class="gestes"><h3>La feuille d’atelier</h3><p class="fin">Cotes finies, avant surcote de sciage. Meuble sans fond, fixé au mur. Poids calculé avec la masse volumique usuelle de l’essence.</p>
+      <div class="boutons"><button class="action" type="button" id="imprimer">Imprimer la feuille</button><button class="lien" type="button" id="lien">Copier le lien du meuble</button><a class="lien" href="#devis">Joindre à une demande de devis</a></div><p id="lien-dit" role="status"></p><input id="lien-lu" class="lien-lu" aria-label="Lien du meuble" readonly hidden></div>
+    <div class="feuille" id="feuille">
+      <div class="f-tete"><p class="f-titre" id="f-titre"></p><p id="debit-dit" aria-live="polite"></p><p class="papier">Boiserie du Vallon<br>Route de la Scierie 14, 1450 Sainte-Croix<br><span id="f-date"></span></p></div>
+      <div class="f-dessin" role="img" aria-labelledby="f-titre"><div id="f-ecran"></div><div class="papier" id="f-papier"></div><div id="f-angle"></div><p class="fin" id="f-mots"></p></div>
+      <table class="debit"><caption>Pièces à scier, en millimètres</caption><thead><tr><th scope="col">Pièce</th><th scope="col">Nombre</th><th scope="col">Longueur</th><th scope="col">Largeur</th><th scope="col">Épaisseur</th></tr></thead><tbody id="debit"></tbody></table>
+      <dl class="f-notes" id="f-notes"></dl>
+      <div class="f-pied papier"><div id="f-code"></div><p>Le code ou ce lien rouvre le meuble : <span id="f-lien"></span></p><p>Site de démonstration : entreprise fictive. Réalisé par Wahl BI Consulting.</p></div>
     </div>
   </form>
 </section>
@@ -82,19 +92,20 @@
   <article class="o-escalier"><div><h3>Escaliers</h3><p>Marches de 45 mm prises dans le mur d’un côté, tenues par une claire-voie de l’autre. Elle remplace le garde-corps et laisse passer la lumière.</p><p>La hauteur de marche se calcule sur le chantier fini, au millimètre.</p></div><canvas data-scene="escalier" role="img" aria-label="Escalier droit en chêne de douze marches avec claire-voie verticale"></canvas></article>
   <article class="o-table"><canvas data-scene="table" role="img" aria-label="Table en noyer de 230 centimètres avec son banc"></canvas><div><h3>Tables et bancs</h3><p>Plateau en noyer de 40 mm, 230 × 96 cm, huit à dix couverts. Les traverses tiennent par des tenons à clé : la table se démonte pour un déménagement.</p></div></article>
   <article class="o-dressing"><div><h3>Dressings</h3><p>L’érable reste clair et ne marque pas le linge. Les penderies s’adaptent aux manteaux longs, les tiroirs s’ouvrent en entier.</p><p>Une sous-pente ou un angle fermé ne pose pas de problème : le relevé en tient compte.</p></div><canvas data-scene="dressing" role="img" aria-label="Dressing en érable avec deux penderies, des tablettes et quatre tiroirs"></canvas></article>
+  <div class="aussi"><h3>L’atelier fait aussi</h3><ul><li>portes intérieures et leurs cadres</li><li>armoires dans une niche ou sous un toit</li><li>bancs de fenêtre et tablettes de radiateur</li><li>plinthes, seuils et moulures refaits à l’identique</li><li>tiroirs qui coincent, chaises qui bougent, plateaux à poncer</li></ul><p>Pour une réparation, une photo et les dimensions envoyées par courriel suffisent à un premier avis.</p></div>
 </section>
 
 <section class="essences" id="essences" aria-labelledby="t-ess">
   <h2 id="t-ess">Cinq bois, choisis planche par planche</h2>
   <p class="intro">Les planches viennent de forêts européennes et sèchent lentement avant d’entrer à l’atelier. Le veinage de chaque ouvrage est composé au sol, avant le premier trait de scie.</p>
-  <ul><li><canvas data-planche="chene" aria-hidden="true"></canvas><div><h3>Chêne</h3><p>Dur et nerveux, il porte loin sans fléchir. Escaliers, plans de travail, bibliothèques chargées.</p><p class="rho">700 kg/m³ environ</p><button type="button" class="lien" data-essence="chene">Voir la bibliothèque en chêne</button></div></li><li><canvas data-planche="noyer" aria-hidden="true"></canvas><div><h3>Noyer</h3><p>Brun profond, il s’éclaircit doucement à la lumière. Tables, façades et petits meubles.</p><p class="rho">640 kg/m³ environ</p><button type="button" class="lien" data-essence="noyer">Voir la bibliothèque en noyer</button></div></li><li><canvas data-planche="frene" aria-hidden="true"></canvas><div><h3>Frêne</h3><p>Clair, au veinage ouvert, il encaisse les chocs. Marches, bancs, chaises.</p><p class="rho">690 kg/m³ environ</p><button type="button" class="lien" data-essence="frene">Voir la bibliothèque en frêne</button></div></li><li><canvas data-planche="cerisier" aria-hidden="true"></canvas><div><h3>Cerisier</h3><p>Rosé à la coupe, il fonce et se réchauffe en quelques mois. Chambres et rangements.</p><p class="rho">600 kg/m³ environ</p><button type="button" class="lien" data-essence="cerisier">Voir la bibliothèque en cerisier</button></div></li><li><canvas data-planche="erable" aria-hidden="true"></canvas><div><h3>Érable</h3><p>Presque blanc, au grain serré, parfois ondé. Intérieurs de tiroirs et dressings.</p><p class="rho">660 kg/m³ environ</p><button type="button" class="lien" data-essence="erable">Voir la bibliothèque en érable</button></div></li></ul>
+  <ul><li><canvas data-planche="chene" aria-hidden="true"></canvas><div><h3>Chêne</h3><p>Dur et raide, il supporte bien la charge. Escaliers, plans de travail, bibliothèques pleines.</p><p class="rho">700 kg/m³ environ</p><button type="button" class="lien" data-essence="chene">Voir la bibliothèque en chêne</button></div></li><li><canvas data-planche="noyer" aria-hidden="true"></canvas><div><h3>Noyer</h3><p>Brun profond, il s’éclaircit doucement à la lumière. Tables, façades et petits meubles.</p><p class="rho">640 kg/m³ environ</p><button type="button" class="lien" data-essence="noyer">Voir la bibliothèque en noyer</button></div></li><li><canvas data-planche="frene" aria-hidden="true"></canvas><div><h3>Frêne</h3><p>Clair, au veinage ouvert, il encaisse les chocs. Marches, bancs, chaises.</p><p class="rho">690 kg/m³ environ</p><button type="button" class="lien" data-essence="frene">Voir la bibliothèque en frêne</button></div></li><li><canvas data-planche="cerisier" aria-hidden="true"></canvas><div><h3>Cerisier</h3><p>Rosé à la coupe, il fonce et se réchauffe en quelques mois. Chambres et rangements.</p><p class="rho">600 kg/m³ environ</p><button type="button" class="lien" data-essence="cerisier">Voir la bibliothèque en cerisier</button></div></li><li><canvas data-planche="erable" aria-hidden="true"></canvas><div><h3>Érable</h3><p>Presque blanc, au grain serré, parfois ondé. Intérieurs de tiroirs et dressings.</p><p class="rho">660 kg/m³ environ</p><button type="button" class="lien" data-essence="erable">Voir la bibliothèque en érable</button></div></li></ul>
 </section>
 
 <section class="deroule" id="deroule" aria-labelledby="t-der">
   <h2 id="t-der">Du relevé à la pose, dix semaines</h2>
   <p class="intro">Exemple d’une bibliothèque de 2,40 m. Un seul interlocuteur suit le meuble du premier croquis au dernier réglage.</p>
   <ol class="metre">
-    <li style="--a:1;--b:1"><h3>Relevé</h3><p>Une visite : murs, sols et prises.</p><b>semaine 1</b></li>
+    <li style="--a:1;--b:1"><h3>Relevé</h3><p>Une visite : murs, sols et prises.</p><b>semaine 1</b></li>
     <li style="--a:2;--b:3"><h3>Dessin et devis</h3><p>Plans cotés, vue en volume et prix ferme.</p><b>semaines 2 et 3</b></li>
     <li style="--a:4;--b:5"><h3>Débit</h3><p>Le bois est scié large puis se repose dans l’air de l’atelier.</p><b>semaines 4 et 5</b></li>
     <li style="--a:6;--b:8"><h3>Assemblage</h3><p>Corroyage, queues d’aronde et montage à blanc.</p><b>semaines 6 à 8</b></li>
@@ -107,6 +118,7 @@
   <div class="atelier">
     <h2 id="t-devis">Demander un devis</h2>
     <p>Le relevé et le devis sont gratuits. L’atelier répond dans les deux jours ouvrables.</p>
+    <p>Relevés et poses dans le Nord vaudois et au Val-de-Travers. Plus loin, c’est à voir selon l’ouvrage.</p>
     <address>Route de la Scierie 14<br>1450 Sainte-Croix (VD)<br>+41 24 000 00 00<br>contact@boiserie-du-vallon.example</address>
     <table><caption class="sr">Horaires de l’atelier</caption><tbody><tr><th scope="row">Lundi à jeudi</th><td>7 h 30 – 12 h<br>13 h – 17 h 30</td></tr><tr><th scope="row">Vendredi</th><td>7 h 30 – 16 h</td></tr><tr><th scope="row">Samedi, dimanche</th><td>sur rendez-vous</td></tr></tbody></table>
   </div>

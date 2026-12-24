@@ -1,5 +1,6 @@
 // Les ouvrages, décrits pièce par pièce en centimètres. Fond au mur : z = 0, sol : y = 0.
 import { bloc, LIE } from "./bois.js";
+const MUR = [0.56, 0.64, 0.58]; // peinture vert sauge
 const E = 2.2; // épaisseur des panneaux
 
 /** Queues et contre-queues d'un angle : planche horizontale (queues) sur planche verticale, ouvertes de g. */
@@ -22,9 +23,14 @@ const DOS = [[0.12, 0.24, 0.18], [0.86, 0.84, 0.78], [0.55, 0.24, 0.17], [0.72, 
 const alea = (n) => { const x = Math.sin(n * 91.7) * 43758.5; return x - Math.floor(x); };
 
 /* ---------- Bibliothèque : débit exact, puis pièces à dessiner ---------- */
+/** Hauteurs en millimètres : dessus du bas ou de la tablette qui coiffe les portes, tablettes libres au-dessus et vide entre elles. */
+export function niveaux(c) {
+  const corps = Math.round(Math.min(640, (c.H - 124) * 0.42)), base = 102 + (c.portes ? corps : 0), nb = c.portes ? c.tab - 1 : c.tab;
+  return { corps, base, nb, hc: (c.H - 22 - base - nb * 22) / (nb + 1) };
+}
 /** c = { L, H, P (mm), col, tab, portes, essence } ; rend les pièces, la portée, la surface (m²) et la masse (kg). */
 export function debit(c, rho) {
-  const e = 22, socle = 80, int = c.H - e - socle - e, portee = (c.L - (c.col + 1) * e) / c.col, corps = Math.round(Math.min(640, int * 0.42));
+  const e = 22, socle = 80, int = c.H - e - socle - e, portee = (c.L - (c.col + 1) * e) / c.col, { corps } = niveaux(c);
   const lignes = [["Côtés", 2, c.H, c.P], ["Dessus", 1, c.L, c.P], ["Bas", 1, c.L - 2 * e, c.P], ["Socle", 1, c.L - 2 * e, socle]];
   if (c.col > 1) lignes.push(["Montants intermédiaires", c.col - 1, int, c.P]);
   lignes.push(["Tablettes", c.col * c.tab, portee, c.P - 20]);
@@ -33,11 +39,13 @@ export function debit(c, rho) {
   const surface = lignes.reduce((s, [, n, l, w]) => s + (n * l * w) / 1e6, 0);
   return { lignes, portee, corps, deux, larg, surface, masse: surface * 0.022 * rho };
 }
+/** Queues d'aronde d'un angle de profondeur P : nombre, largeur des contre-queues au dehors (mm), pente. */
+export const queues = (P) => ({ n: Math.max(3, Math.round(P / 80)), ar: 10, pente: 1 / 6 });
 export function bibliotheque(c, livres = 34) {
   const d = debit(c, 1), [L, H, P] = [c.L / 10, c.H / 10, c.P / 10], w = { essence: c.essence }, s = [], p = d.portee / 10, bas = 8 + E;
-  const n = Math.max(3, Math.round(P / 8)), coin = angle({ T: E, W: P, n, ar: 0.7, long: L - E, haut: H, y0: H, a: { ...w, graine: 2 }, b: { ...w, graine: 4 } });
+  const { n, ar } = queues(c.P), coin = angle({ T: E, W: P, n, ar: ar / 10, long: L - E, haut: H, y0: H, a: { ...w, graine: 2 }, b: { ...w, graine: 4 } });
   s.push(...coin, ...coin.slice(1).map((b, i) => miroir(b, L, i < n)), bloc([E, 8, 0], [L - E, bas, P], { ...w, graine: 7 }), bloc([E, 0, P - 5], [L - E, 8, P - 2.8], { ...w, graine: 8, large: "y" }));
-  const base = c.portes ? bas + d.corps / 10 : bas, h = H - E - base, nb = c.portes ? c.tab - 1 : c.tab, hc = (h - nb * E) / (nb + 1), niveaux = [];
+  const v = niveaux(c), base = v.base / 10, nb = v.nb, hc = v.hc / 10, cases = [];
   for (let j = 0; j < c.col; j++) {
     const x = E + j * (p + E); if (j) s.push(bloc([x - E, bas, 0], [x, H - E, P], { ...w, graine: 10 + j, fil: "y", large: "z" }));
     if (c.portes) {
@@ -45,14 +53,22 @@ export function bibliotheque(c, livres = 34) {
       const n = d.deux ? 2 : 1, lp = d.larg / 10; for (let i = 0; i < n; i++) { const a = x + 0.2 + i * (lp + 0.2); s.push(bloc([a, bas + 0.2, P - E], [a + lp, base - E - 0.2, P], { ...w, graine: 30 + j * 2 + i, fil: "y", large: "x", lam: 11 })); const m = n === 2 ? (i ? a + 2 : a + lp - 3.2) : a + lp - 3.2; s.push(bloc([m, base - E - 13, P], [m + 1.2, base - E - 4, P + 1.8], { essence: c.essence === "noyer" ? "erable" : "noyer", graine: 3, fil: "y", large: "x" })); }
     }
     for (let i = 0; i < nb; i++) { const y = base + (i + 1) * hc + i * E; s.push(bloc([x, y, 0], [x + p, y + E, P - 2], { ...w, graine: 45 + j * 11 + i })); }
-    for (let i = 0; i <= nb; i++) niveaux.push([x, base + i * (hc + E), hc, j * 7 + i]);
+    for (let i = 0; i <= nb; i++) cases.push([x, base + i * (hc + E), hc, j * 7 + i]);
   }
   // Quelques livres donnent l'échelle ; ils se rangent dans une case sur deux environ
-  for (const [x, y, hh, g] of niveaux.sort((a, b) => alea(a[3] + 5) - alea(b[3] + 5))) {
+  for (const [x, y, hh, g] of cases.sort((a, b) => alea(a[3] + 5) - alea(b[3] + 5))) {
     if (livres <= 0 || hh < 14 || alea(g + 3) < 0.3) continue; let q = x + 0.6 + (alea(g) > 0.6 ? p * 0.45 : 0); const n = 3 + Math.floor(alea(g + 9) * 5);
     for (let i = 0; i < n && livres > 0; i++) { const l = 2 + alea(g * 5 + i) * 3, t = Math.min(hh - 2.5, 17 + alea(g * 3 + i * 7) * 11), z = Math.min(P - 5, 15 + alea(i + g) * 6); if (q + l > x + p - 1) break; s.push(bloc([q, y, P - 4 - z], [q + l, y + t, P - 4], { couleur: DOS[Math.floor(alea(g * 7 + i * 3) * DOS.length)] })); q += l + 0.12; livres--; }
   }
   return s;
+}
+
+/** La pièce autour du meuble, en maquette coupée : mur de mur × plafond (mm), parquet et plinthes. Le meuble est centré. */
+export function chambre(c, mur, plafond) {
+  const L = c.L / 10, a = (mur - c.L) / 20, x0 = Math.min(-a, 0), w = Math.max(L, mur / 10), h = plafond / 10, F = c.P / 10 + 112, o = { dehors: true }, blanc = [0.93, 0.93, 0.9];
+  const s = [bloc([x0, -5, -9], [x0 + w, h, 0], { ...o, couleur: MUR }), bloc([x0, -5, 0], [x0 + w, 0, F], { ...o, essence: "chene", graine: 61, lam: 16, gris: 0.62 })];
+  if (a > 2) for (const x of [x0, L + 0.2]) s.push(bloc([x, 0, 0], [x + a - 0.2, 7, 1.4], { ...o, couleur: blanc }));
+  return { blocs: s, min: [x0, -5, -9], max: [x0 + w, h, F] };
 }
 
 /* ---------- Quatre ouvrages ---------- */
