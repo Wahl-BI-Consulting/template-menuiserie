@@ -71,7 +71,7 @@ const resume = () => `${c.L / 10} × ${c.H / 10} × ${c.P / 10} cm, ${ESSENCES[
 /* La feuille d'atelier : la même à l'écran et sur le papier, où le dessin passe à l'échelle exacte. */
 function feuille(bois, place) {
   const R = reperes(D), kg = ([, , l, w]) => l * w * 22e-9 * ESSENCES[c.essence].rho, grande = D.lignes.reduce((a, x) => (kg(x) > kg(a) ? x : a)), p = pourPapier(c, D), e = detail(c);
-  $("#f-titre").textContent = `Bibliothèque en ${bois}, ${fr(c.L)} × ${fr(c.H)} × ${fr(c.P)} mm`;
+  $("#f-titre").textContent = `Bibliothèque en ${bois}, ${fr(c.L)} × ${fr(c.H)} × ${fr(c.P)} mm`;
   $("#debit-dit").textContent = `${nb(D.surface, 1)} m² de ${bois} en ${D.lignes.reduce((s, x) => s + x[1], 0)} pièces, environ ${nb(D.masse)} kg.`;
   $("#debit").innerHTML = D.lignes.map(([n, q, l, w]) => `<tr><th scope="row"><b>${R[n]}</b> ${n}</th><td>${q}</td><td>${fr(l)}</td><td>${fr(w)}</td><td>22</td></tr>`).join("");
   $("#f-papier").innerHTML = p.svg; $("#f-angle").innerHTML = e.svg; $("#f-mots").textContent = e.mots; ecranFeuille(); coder(); $("#f-date").textContent = new Intl.DateTimeFormat("fr-CH", { dateStyle: "long" }).format(new Date());
@@ -119,9 +119,9 @@ const ouvrirLien = () => { const r = relire(); if (r === null) return; maj(r, r 
 addEventListener("hashchange", ouvrirLien);
 
 /* ---------- Échantillons, planches et ouvrages ---------- */
-const images = [];
+const images = [], FORET = [0x1f, 0x3a, 0x2b].map((x) => ((x / 255 + 0.055) / 1.055) ** 2.4); // même vert que .essences
 for (const v of $$("[data-echantillon]")) { const t = R.toile(v, { passes: 48 }), k = v.dataset.echantillon; t.scene(planche(k, Object.keys(ESSENCES).indexOf(k))); images.push(() => t.cadrer({ oeil: [70, 80, 44], cible: [70, 0, 13], focale: 10.5 })); }
-for (const v of $$("[data-planche]")) { const t = R.toile(v, { passes: 90, pixels }), k = v.dataset.planche; t.scene(planche(k, Object.keys(ESSENCES).indexOf(k))); images.push(() => cadrer(t, [0, 0, 0], tel() ? [70, 6, 26] : [92, 6, 26], [-0.2, 0.8, 1], [0.02, 0.06, 0, 0.1], { sol: 0, lumiere: [-0.62, 0.5, 0.3] })); }
+for (const v of $$("[data-planche]")) { const t = R.toile(v, { passes: 90, pixels }), k = v.dataset.planche; t.scene(planche(k, Object.keys(ESSENCES).indexOf(k))); images.push(() => cadrer(t, [0, 0, 0], tel() ? [70, 6, 26] : [92, 6, 26], [-0.2, 0.8, 1], [0.02, 0.06, 0, 0.1], { sol: 0, lumiere: [-0.62, 0.5, 0.3], fond: FORET })); }
 const VUES = { cuisine: [cuisine, [-3, 0, 0], [364, 228, 63], [-0.55, 0.3, 1], [0.03, 0.12, 0.08, 0.07], { sol: 0, mur: 0 }], escalier: [escalier, [0, 0, 0], [412, 300, 97], [-0.9, 0.2, 1], [0.03, 0.1, 0.05, 0.07], { sol: 0, mur: 0 }], table: [table, [0, 0, 0], [230, 75, 146], [-0.8, 0.55, 1], tel() ? [0.03, 0.05, 0.03, 0.08] : [0.27, 0.05, 0.05, 0.08], { sol: 0 }], dressing: [dressing, [0, 0, 0], [307, 238, 60], [0.5, 0.12, 1], [0.1, 0.12, 0.08, 0.07], { sol: 0, mur: 0, lumiere: [0.42, 0.6, 0.72] }] };
 for (const v of $$("[data-scene]")) { const t = R.toile(v, { passes: 110, pixels }), [f, a, b, dir, m, plus] = VUES[v.dataset.scene]; t.scene(f()); images.push(() => cadrer(t, a, b, dir, m, plus)); }
 for (const f of images) f();

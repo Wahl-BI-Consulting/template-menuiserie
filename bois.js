@@ -113,16 +113,22 @@ export function bloc(a, b, opt = {}) { // dehors : mur ou sol, hors de la boîte
   return { min: a, max: b, dehors: !!opt.dehors, d: [...c, kp, ...h, g, ...org, code, ...v, km] };
 }
 
-const TEINTES = { chene: [176, 138, 96], noyer: [98, 64, 44], frene: [212, 184, 146], cerisier: [176, 116, 80], erable: [222, 198, 160] };
-/** Facettes visibles d'une scène, triées de l'arrière vers l'avant : [points, couleur]. Sert de repli sans WebGL. */
+const TEINTES = { chene: [176, 138, 96], noyer: [98, 64, 44], frene: [212, 184, 146], cerisier: [184, 126, 90], erable: [222, 198, 160] };
+/** Ordre de peinture : une pièce passe après toutes celles qu'elle peut cacher, vu de l'œil. Les pièces ne se recoupent pas. */
+function ordre(blocs, oeil) {
+  const cache = (a, b) => ![0, 1, 2].some((k) => (a.max[k] <= b.min[k] + 0.4 && oeil[k] >= a.max[k]) || (a.min[k] >= b.max[k] - 0.4 && oeil[k] <= a.min[k])), fait = new Set(), out = [];
+  const peindre = (a) => { if (fait.has(a)) return; fait.add(a); for (const b of blocs) if (b !== a && !fait.has(b) && cache(a, b)) peindre(b); out.push(a); };
+  blocs.forEach(peindre); return out;
+}
+/** Facettes visibles d'une scène, de l'arrière vers l'avant : [points, couleur]. Sert de repli sans WebGL. */
 export function facettes(blocs, oeil, ecran) {
   const F = [[[0, 3, 7, 4], [-1, 0, 0], 0.86], [[1, 2, 6, 5], [1, 0, 0], 0.55], [[3, 2, 6, 7], [0, 1, 0], 1.08], [[4, 5, 6, 7], [0, 0, 1], 0.72]], out = [];
-  for (const b of blocs) {
+  for (const b of ordre(blocs, oeil)) {
     const [cx, cy, cz, kp, hx, hy, hz, g, , , , , r, v, bl, km] = b.d, s = Array.from({ length: 8 }, (_, i) => { const x = i % 4 === 1 || i % 4 === 2 ? hx : -hx, y = i % 4 > 1 ? hy : -hy; return [cx + x, cy + y, i > 3 ? cz + hz + kp * x : cz - hz - km * x]; });
     const base = g > 4 ? [r * 255, v * 255, bl * 255] : TEINTES[CLES[g]].map((x) => x * (1 - 0.3 * bl));
-    for (const [q, n, l] of F) { const m = [0, 1, 2].map((k) => q.reduce((a, i) => a + s[i][k], 0) / 4), vers = oeil.map((x, k) => x - m[k]); if (vers[0] * n[0] + vers[1] * n[1] + vers[2] * n[2] > 0) out.push([q.map((i) => ecran(s[i])), base.map((c) => Math.round(Math.min(255, c * l))), Math.hypot(...oeil.map((x, k) => x - [cx, cy, cz][k])) - (n[2] ? 0.2 : 0) + (b.dehors ? 1e5 : 0)]); }
+    for (const [q, n, l] of F) { const m = [0, 1, 2].map((k) => q.reduce((a, i) => a + s[i][k], 0) / 4), vers = oeil.map((x, k) => x - m[k]); if (vers[0] * n[0] + vers[1] * n[1] + vers[2] * n[2] > 0) out.push([q.map((i) => ecran(s[i])), base.map((c) => Math.round(Math.min(255, c * l)))]); }
   }
-  return out.sort((a, b) => b[2] - a[2]);
+  return out;
 }
 /** Contour d'une personne debout, dans un cadre de 70 × 170 cm. Sert au rendu, au repli et à la feuille d'atelier. */
 export const SILHOUETTE = "M35 .5C40.5 .5 43.2 4.6 43 10.5C42.8 16.5 39.5 23.8 35 23.8C30.5 23.8 27.2 16.5 27 10.5C26.8 4.6 29.5 .5 35 .5ZM31 20L39 20L39.3 28.5C41 31 47 32.2 51.5 34C55.5 35.8 57 39.5 57.6 45L60.3 64C60.8 68 60.6 72 60 76L57.6 91C58.2 95 57.4 99.5 55.6 100.6C53.6 101 53 97 53.6 92L54.2 76C54.2 71 53.4 66 52 61.5L50.2 53.5C50.6 62 50 68 50.4 75L51.6 91C51.8 108 49.6 118 49 126C48.6 138 47.4 150 46.6 160L46.9 163.5C49.5 165.5 52.5 167 52.6 169.8L40.6 169.8L40 162C39.8 150 39.4 138 38.8 127L36 98L33.6 127C32.6 139 31.2 150 30.4 161L30.2 169.8L18.4 169.8C18.4 167 21 165 23.6 163.2L23.6 160C22.4 148 21.8 138 21.6 126C20.6 116 18.6 106 18.6 96L18.4 91L19.6 75C20 68 19.4 62 19.8 53.5C19 46 17 38 18.5 34C23 32.2 29 31 30.7 28.5ZM24 34.5C23 44 21.5 50 19.8 54.5L14.6 64.5C14.2 66 14.6 67.2 15.4 68.6L23.5 82.5L20.5 89.5L16.5 86.5L8.6 72.5C6.6 69 6.4 66 7.2 62.5L11.8 45.5C12.8 39.5 14.5 35.6 18.5 34C20.5 33 23 33.6 24 34.5Z";
@@ -142,7 +148,7 @@ function base(canvas) {
 function simplifier(t) {
   const { canvas } = t, ctx = canvas.getContext("2d");
   t.relancer = () => {
-    if (!t.liste || !t.vue || !canvas.clientWidth) return; const q = Math.min(2, devicePixelRatio || 1); canvas.width = canvas.clientWidth * q; canvas.height = canvas.clientHeight * q; ctx.fillStyle = "#F4F4F1"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.scale(q, q); canvas.style.opacity = 1;
+    if (!t.liste || !t.vue || !canvas.clientWidth) return; const q = Math.min(2, devicePixelRatio || 1); canvas.width = canvas.clientWidth * q; canvas.height = canvas.clientHeight * q; ctx.fillStyle = `rgb(${t.vue.fond.map((x) => Math.round(255 * (1.055 * x ** (1 / 2.4) - 0.055)))})`; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.scale(q, q); canvas.style.opacity = 1;
     for (const [p, c] of facettes(t.liste, t.vue.oeil, t.ecran)) { ctx.beginPath(); p.forEach((x, i) => (i ? ctx.lineTo(...x) : ctx.moveTo(...x))); ctx.closePath(); ctx.fillStyle = `rgb(${c})`; ctx.fill(); ctx.lineWidth = 0.6; ctx.strokeStyle = "rgb(33 26 20 / .35)"; ctx.stroke(); }
     if (t.fig) { const [x, z] = t.fig, a = t.ecran([x, 0, z]), k = (a[1] - t.ecran([x, 170, z])[1]) / 170; ctx.translate(a[0] - 35 * k, a[1] - 170 * k); ctx.scale(k, k); ctx.fillStyle = "#3C4A42"; ctx.fill(new Path2D(SILHOUETTE)); }
   };

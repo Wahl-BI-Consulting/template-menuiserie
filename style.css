@@ -127,9 +127,10 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 32px; border: 2px s
 .debit caption { text-align: left; color: var(--doux); padding-bottom: 4px; }
 .debit :is(th, td) { padding: 9px 0 9px 10px; text-align: right; font-weight: 400; border-top: 1px solid var(--trait); }
 .debit :is(th, td):first-child { text-align: left; padding-left: 0; }
+.debit tbody th:first-child { padding-left: 1.4em; text-indent: -1.4em; }
 .debit thead th { font-size: .9375rem; color: var(--doux); border: 0; }
 .debit tbody th { font-weight: 500; }
-.debit b { display: inline-block; width: 1.35em; font-weight: 700; color: var(--vert); }
+.debit b { display: inline-block; width: 1.4em; text-indent: 0; font-weight: 700; color: var(--vert); }
 .f-notes { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px 40px; }
 .f-notes dt { font-size: .9375rem; color: var(--doux); }
 
@@ -157,7 +158,8 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 32px; border: 2px s
 .aussi li { break-inside: avoid; padding-bottom: 14px; }
 .aussi p { max-width: 34ch; }
 
-.essences { padding: clamp(88px, 10vw, 170px) 0 0 var(--m); }
+/* Les essences sur fond de forêt : le même vert que l'action, en grand */
+.essences { --fond: #1F3A2B; --encre: #F4F4F1; --doux: #BFCBBF; --vert: #EBD9AE; margin-top: clamp(88px, 10vw, 170px); padding: clamp(72px, 8vw, 136px) 0 clamp(72px, 8vw, 136px) var(--m); background: var(--fond); color: var(--encre); }
 .essences ul { list-style: none; margin-top: 40px; }
 .essences li { display: grid; grid-template-columns: minmax(250px, .42fr) minmax(0, 1fr); gap: 0 40px; align-items: center; }
 .essences li canvas { order: 2; height: clamp(190px, 21vw, 330px); }
@@ -250,6 +252,7 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 32px; border: 2px s
   .boutons .action { text-align: center; }
   .feuille { margin-inline: calc(-1 * var(--m)); padding: 24px var(--m); }
   .debit b, #f-angle text { display: none; }
+  .debit tbody th:first-child { padding-left: 0; text-indent: 0; }
   .debit :is(th, td):last-child { display: none; }
   .debit :is(th, td) { padding-left: 8px; font-size: 1rem; }
   .ouvrages article { display: flex; flex-direction: column; align-items: stretch; padding: 0; margin-top: 44px; }
@@ -297,6 +300,7 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 32px; border: 2px s
   .debit :is(th, td), .debit :is(th, td):last-child { display: table-cell; padding: .7mm 0 .7mm 3mm; font-size: 9.5pt; line-height: 1.25; }
   .debit thead th { font-size: 8.5pt !important; }
   .debit b { display: inline-block; }
+  .debit tbody th:first-child { padding-left: 1.4em; text-indent: -1.4em; }
   #f-angle text { display: inline; }
   .f-notes { grid-column: 1; grid-template-columns: 1fr 1fr 1fr; gap: 2.5mm 6mm; margin-top: 5mm; font-size: 9pt; line-height: 1.32; }
   .f-notes dt { font-size: 8.5pt; }
