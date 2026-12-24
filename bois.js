@@ -101,7 +101,8 @@ export const LIE = { gauche: 1, droite: 2, bas: 4, haut: 8, arriere: 16, avant: 
 /** opt : essence ou couleur [r,v,b], fil, large, lam (largeur des lames collées), graine, pente [+z, −z], lie, origine */
 export function bloc(a, b, opt = {}) {
   const c = a.map((x, i) => (x + b[i]) / 2), h = a.map((x, i) => (b[i] - x) / 2), g = opt.couleur ? 9 : CLES.indexOf(opt.essence), [kp, km] = opt.pente || [0, 0];
-  const org = opt.origine || [0, 0, 0], code = AXE[opt.fil || "x"] + 3 * AXE[opt.large || "z"] + 9 * (opt.lie || 0), v = opt.couleur || [opt.graine || 1, opt.lam || 0, 0];
+  // Sans origine imposée, le cœur de l'arbre passe sous le milieu de la planche : chaque pièce montre un vrai dessin de débit sur dosse.
+  const fil = AXE[opt.fil || "x"], org = opt.origine || c.map((x, i) => (i === fil ? a[i] : x)), code = fil + 3 * AXE[opt.large || "z"] + 9 * (opt.lie || 0), v = opt.couleur || [opt.graine || 1, opt.lam || 0, 0];
   return { min: a, max: b, d: [...c, kp, ...h, g, ...org, code, ...v, km] };
 }
 

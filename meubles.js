@@ -4,13 +4,18 @@ const E = 2.2; // épaisseur des panneaux
 
 /** Queues et contre-queues d'un angle : planche horizontale (queues) sur planche verticale, ouvertes de g. */
 function angle({ T, W, n, ar, g = 0, long, haut, a, b, x0 = 0, y0 = 0, z0 = 0 }) {
-  const k = 1 / 6, pas = W / n, s = [], q = (z) => z0 + z, A = { ...a, fil: "x", large: "z", origine: [0, g, 0] }, B = { ...b, fil: "y", large: "z" };
+  const k = 1 / 6, pas = W / n, s = [], q = (z) => z0 + z, A = { ...a, fil: "x", large: "z", origine: [0, y0 + g, z0 + W / 2] }, B = { ...b, fil: "y", large: "z", origine: [x0, 0, z0 + W / 2] };
   s.push(bloc([x0 + T, y0 - T + g, q(0)], [x0 + long, y0 + g, q(W)], { ...A, lie: LIE.gauche + LIE.trait }));
   for (let i = 0; i < n; i++) { const c = (i + 0.5) * pas, h = (pas - ar) / 2 - (k * T) / 2; s.push(bloc([x0, y0 - T + g, q(c - h)], [x0 + T, y0 + g, q(c + h)], { ...A, pente: [-k, -k], lie: LIE.droite })); }
   s.push(bloc([x0, y0 - haut, q(0)], [x0 + T, y0 - T, q(W)], { ...B, lie: LIE.haut + LIE.trait }));
   for (let i = 0; i <= n; i++) { const c = i * pas, h = ar / 2 + (k * T) / 2; s.push(bloc([x0, y0 - T, q(Math.max(0, c - h))], [x0 + T, y0, q(Math.min(W, c + h))], { ...B, pente: [i < n ? k : 0, i ? k : 0], lie: LIE.bas })); }
   return s;
 }
+/** Reflet d'une pièce dans un meuble de longueur L ; org : même planche que la pièce de gauche, donc même veinage. */
+const miroir = (b, L, meme) => {
+  const d = [...b.d], lie = Math.floor(d[11] / 9); d[0] = L - d[0]; d[3] *= -1; d[15] *= -1; if (!meme) { d[8] = L - d[8]; d[12] += 7; }
+  d[11] = (d[11] % 9) + 9 * ((lie & ~3) | ((lie & 1) << 1) | ((lie & 2) >> 1)); return { min: [L - b.max[0], b.min[1], b.min[2]], max: [L - b.min[0], b.max[1], b.max[2]], d };
+};
 export const assemblage = (g, a = "chene", b = "noyer") => angle({ T: 2.4, W: 15, n: 4, ar: 0.55, g, long: 90, haut: 70, a: { essence: a, graine: 3 }, b: { essence: b, graine: 5 }, z0: -7.5 });
 
 const DOS = [[0.12, 0.24, 0.18], [0.86, 0.84, 0.78], [0.55, 0.24, 0.17], [0.72, 0.55, 0.3], [0.24, 0.29, 0.35], [0.36, 0.23, 0.17], [0.62, 0.66, 0.62], [0.2, 0.32, 0.26]];
@@ -24,22 +29,22 @@ export function debit(c, rho) {
   if (c.col > 1) lignes.push(["Montants intermédiaires", c.col - 1, int, c.P]);
   lignes.push(["Tablettes", c.col * c.tab, portee, c.P - 20]);
   const deux = portee > 600, vides = deux ? 3 : 2, larg = (portee - vides * 2) / (deux ? 2 : 1); // 2 mm de jeu autour de chaque porte
-  if (c.portes) lignes.push(["Portes", c.col * (deux ? 2 : 1), corps - 4, larg]);
+  if (c.portes) lignes.push(["Portes", c.col * (deux ? 2 : 1), corps - e - 4, larg]);
   const surface = lignes.reduce((s, [, n, l, w]) => s + (n * l * w) / 1e6, 0);
   return { lignes, portee, corps, deux, larg, surface, masse: surface * 0.022 * rho };
 }
 export function bibliotheque(c, livres = 34) {
   const d = debit(c, 1), [L, H, P] = [c.L / 10, c.H / 10, c.P / 10], w = { essence: c.essence }, s = [], p = d.portee / 10, bas = 8 + E;
-  s.push(...angle({ T: E, W: P, n: Math.max(3, Math.round(P / 8)), ar: 0.7, long: L, haut: H, y0: H, a: { ...w, graine: 2, lam: 0 }, b: { ...w, graine: 4 } }));
-  s.push(bloc([L - E, 0, 0], [L, H - E, P], { ...w, graine: 6, fil: "y", large: "z" }), bloc([E, 8, 0], [L - E, bas, P], { ...w, graine: 7 }), bloc([E, 0, P - 5], [L - E, 8, P - 2.8], { ...w, graine: 8, large: "y" }));
+  const n = Math.max(3, Math.round(P / 8)), coin = angle({ T: E, W: P, n, ar: 0.7, long: L - E, haut: H, y0: H, a: { ...w, graine: 2 }, b: { ...w, graine: 4 } });
+  s.push(...coin, ...coin.slice(1).map((b, i) => miroir(b, L, i < n)), bloc([E, 8, 0], [L - E, bas, P], { ...w, graine: 7 }), bloc([E, 0, P - 5], [L - E, 8, P - 2.8], { ...w, graine: 8, large: "y" }));
   const base = c.portes ? bas + d.corps / 10 : bas, h = H - E - base, nb = c.portes ? c.tab - 1 : c.tab, hc = (h - nb * E) / (nb + 1), niveaux = [];
   for (let j = 0; j < c.col; j++) {
     const x = E + j * (p + E); if (j) s.push(bloc([x - E, bas, 0], [x, H - E, P], { ...w, graine: 10 + j, fil: "y", large: "z" }));
     if (c.portes) {
       s.push(bloc([x, base - E, 0], [x + p, base, P - 2], { ...w, graine: 20 + j }));
-      const n = d.deux ? 2 : 1, lp = d.larg / 10; for (let i = 0; i < n; i++) { const a = x + 0.2 + i * (lp + 0.2); s.push(bloc([a, bas + 0.2, P - E], [a + lp, base - E - 0.2, P], { ...w, graine: 30 + j, fil: "y", large: "x", lam: 11 })); const m = n === 2 ? (i ? a + 2 : a + lp - 3.2) : a + lp - 3.2; s.push(bloc([m, base - E - 13, P], [m + 1.2, base - E - 4, P + 1.8], { essence: c.essence === "noyer" ? "erable" : "noyer", graine: 3, fil: "y", large: "x" })); }
+      const n = d.deux ? 2 : 1, lp = d.larg / 10; for (let i = 0; i < n; i++) { const a = x + 0.2 + i * (lp + 0.2); s.push(bloc([a, bas + 0.2, P - E], [a + lp, base - E - 0.2, P], { ...w, graine: 30 + j * 2 + i, fil: "y", large: "x", lam: 11 })); const m = n === 2 ? (i ? a + 2 : a + lp - 3.2) : a + lp - 3.2; s.push(bloc([m, base - E - 13, P], [m + 1.2, base - E - 4, P + 1.8], { essence: c.essence === "noyer" ? "erable" : "noyer", graine: 3, fil: "y", large: "x" })); }
     }
-    for (let i = 0; i < nb; i++) { const y = base + (i + 1) * hc + i * E; s.push(bloc([x, y, 0], [x + p, y + E, P - 2], { ...w, graine: 40 + j * 9 + i })); }
+    for (let i = 0; i < nb; i++) { const y = base + (i + 1) * hc + i * E; s.push(bloc([x, y, 0], [x + p, y + E, P - 2], { ...w, graine: 45 + j * 11 + i })); }
     for (let i = 0; i <= nb; i++) niveaux.push([x, base + i * (hc + E), hc, j * 7 + i]);
   }
   // Quelques livres donnent l'échelle ; ils se rangent dans une case sur deux environ
@@ -91,7 +96,7 @@ export function dressing() {
   return s;
 }
 /** Une planche brute, montrée par son bout. */
-export const planche = (essence, i) => [bloc([0, 0, 0], [240, 6, 26], { essence, graine: 11 + i * 3 })];
+export const planche = (essence, i) => [bloc([0, 0, 0], [240, 6, 26], { essence, graine: 11 + i * 3, origine: [0, 0, 0] })];
 
 /** Place la caméra pour que la boîte (min, max) remplisse l'image, marges en part de l'image [gauche, haut, droite, bas]. */
 export function cadrer(t, a, b, dir, m = [0.06, 0.06, 0.06, 0.06], plus = {}) {
