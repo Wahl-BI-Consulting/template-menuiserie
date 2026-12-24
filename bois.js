@@ -115,15 +115,17 @@ export function bloc(a, b, opt = {}) { // dehors : mur ou sol, hors de la boîte
 
 const TEINTES = { chene: [176, 138, 96], noyer: [98, 64, 44], frene: [212, 184, 146], cerisier: [184, 126, 90], erable: [222, 198, 160] };
 /** Ordre de peinture : une pièce passe après toutes celles qu'elle peut cacher, vu de l'œil. Les pièces ne se recoupent pas. */
-function ordre(blocs, oeil) {
-  const cache = (a, b) => ![0, 1, 2].some((k) => (a.max[k] <= b.min[k] + 0.4 && oeil[k] >= a.max[k]) || (a.min[k] >= b.max[k] - 0.4 && oeil[k] <= a.min[k])), fait = new Set(), out = [];
+function ordre(blocs, oeil, ecran) {
+  const cadre = new Map(blocs.map((b) => { const q = Array.from({ length: 8 }, (_, i) => ecran([0, 1, 2].map((k) => (i >> k & 1 ? b.max : b.min)[k]))), [x, y] = [0, 1].map((k) => q.map((z) => z[k])); return [b, [Math.min(...x), Math.max(...x), Math.min(...y), Math.max(...y)]]; }));
+  const touche = (p, q) => p[0] < q[1] && q[0] < p[1] && p[2] < q[3] && q[2] < p[3];
+  const cache = (a, b) => touche(cadre.get(a), cadre.get(b)) && ![0, 1, 2].some((k) => (a.max[k] <= b.min[k] + 0.4 && oeil[k] >= a.max[k]) || (a.min[k] >= b.max[k] - 0.4 && oeil[k] <= a.min[k])), fait = new Set(), out = [];
   const peindre = (a) => { if (fait.has(a)) return; fait.add(a); for (const b of blocs) if (b !== a && !fait.has(b) && cache(a, b)) peindre(b); out.push(a); };
   blocs.forEach(peindre); return out;
 }
 /** Facettes visibles d'une scène, de l'arrière vers l'avant : [points, couleur]. Sert de repli sans WebGL. */
 export function facettes(blocs, oeil, ecran) {
   const F = [[[0, 3, 7, 4], [-1, 0, 0], 0.86], [[1, 2, 6, 5], [1, 0, 0], 0.55], [[3, 2, 6, 7], [0, 1, 0], 1.08], [[4, 5, 6, 7], [0, 0, 1], 0.72]], out = [];
-  for (const b of ordre(blocs, oeil)) {
+  for (const b of ordre(blocs, oeil, ecran)) {
     const [cx, cy, cz, kp, hx, hy, hz, g, , , , , r, v, bl, km] = b.d, s = Array.from({ length: 8 }, (_, i) => { const x = i % 4 === 1 || i % 4 === 2 ? hx : -hx, y = i % 4 > 1 ? hy : -hy; return [cx + x, cy + y, i > 3 ? cz + hz + kp * x : cz - hz - km * x]; });
     const base = g > 4 ? [r * 255, v * 255, bl * 255] : TEINTES[CLES[g]].map((x) => x * (1 - 0.3 * bl));
     for (const [q, n, l] of F) { const m = [0, 1, 2].map((k) => q.reduce((a, i) => a + s[i][k], 0) / 4), vers = oeil.map((x, k) => x - m[k]); if (vers[0] * n[0] + vers[1] * n[1] + vers[2] * n[2] > 0) out.push([q.map((i) => ecran(s[i])), base.map((c) => Math.round(Math.min(255, c * l)))]); }
