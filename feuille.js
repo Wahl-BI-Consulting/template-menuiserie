@@ -8,7 +8,7 @@ export const reperes = (d) => Object.fromEntries(d.lignes.map(([nom], i) => [nom
 
 /** Échelle d'impression et taille du texte (mm de papier) pour tenir dans 190 × 130 mm. */
 export function echelle(c) {
-  const s = [10, 20, 25].find((k) => (c.L + c.P) / k <= 156 && c.H / k <= 114) || 25;
+  const s = [10, 20, 25].find((k) => (c.L + c.P) / k <= 156 && c.H / k <= 110) || 25;
   return { s, f: Math.min(2.7, (189 - (c.L + c.P) / s) / 12.4) };
 }
 

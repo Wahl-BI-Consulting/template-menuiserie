@@ -48,7 +48,7 @@ function placer() {
   const cote = (c.mur - c.L) / 2, haut = c.plaf - c.H, diag = Math.hypot(c.H, c.P), avis = [];
   if (cote < 0) avis.push([`Le meuble dépasse le mur de ${cm(-2 * cote)}.`, `Ramener à ${cm(c.mur)} de large`, () => (c.L = c.mur)]);
   if (haut < 0) avis.push([`Le meuble dépasse le plafond de ${cm(-haut)}.`, `Ramener à ${cm(c.plaf)} de haut`, () => (c.H = c.plaf)]);
-  const libre = avis.map((x) => x[0]).join(" ") || `${cote ? `${cm(cote)} libres de chaque côté` : "Le meuble va d’un mur à l’autre"}${haut ? `, ${cm(haut)} au-dessus` : ", jusqu’au plafond"}.`;
+  const libre = avis.map((x) => x[0]).join(" ") || `${cote ? `${cm(cote)} libres de chaque côté` : "Le meuble va d’un mur à l’autre"}${haut ? `, ${cm(haut)} sous le plafond` : ", jusqu’au plafond"}.`;
   const lever = haut < 0 ? "Impossible sous ce plafond." : diag + 10 <= c.plaf ? `Monté couché, il se redresse : sa diagonale fait ${cm(diag)}.` : `Sa diagonale fait ${cm(diag)}, trop juste sous ce plafond : il se monte debout, sur place.`;
   return { avis, libre, lever };
 }
@@ -59,6 +59,7 @@ function maj(sauver = true, avis = []) {
   const { nom, rho } = ESSENCES[c.essence], bois = nom.toLowerCase(), place = placer(); D = debit(c, rho);
   for (const [i, k] of Object.entries(CURSEURS)) { $("#" + i).value = c[k] / 10; $(`#${i}-v`).textContent = c[k] / 10 + " cm"; } $("#col").textContent = c.col; $("#tab").textContent = c.tab; $("#portes").checked = c.portes; $(`input[name="essence"][value="${c.essence}"]`).checked = true;
   for (const b of $$("[data-pas]")) { const k = b.dataset.pas, v = c[k] + +b.dataset.d; b.setAttribute("aria-disabled", v < 1 || v > (k === "col" ? colMax() : tabMax())); }
+  const vide = niveaux(c).hc; $("#vide").textContent = `Cases de ${cm(D.portee).replace(" cm", "")} × ${cm(vide)} de haut : un A4 debout (29,7 cm) ${vide >= 305 ? "y entre" : "n’y entre pas"}.`;
   $("#place").textContent = `${place.libre} ${c.H > c.plaf ? "" : place.lever}`;
   avis.push(...place.avis);
   if (D.portee > 900) { let n = c.col; while (n < colMax() && (c.L - (n + 1) * 22) / n > 900) n++; avis.push([`Portée de ${fr(D.portee)} mm : au-delà de 900 mm, une tablette de 22 mm fléchit sous les livres.`, n !== c.col && `Passer à ${n} colonnes`, () => (c.col = n)]); }
