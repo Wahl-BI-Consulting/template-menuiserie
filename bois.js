@@ -130,7 +130,7 @@ function base(canvas) {
 function simplifier(t) {
   const { canvas } = t, ctx = canvas.getContext("2d");
   t.relancer = () => {
-    if (!t.liste || !t.vue || !canvas.clientWidth) return; const q = Math.min(2, devicePixelRatio || 1); canvas.width = canvas.clientWidth * q; canvas.height = canvas.clientHeight * q; ctx.fillStyle = "#F4F4F1"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.scale(q, q);
+    if (!t.liste || !t.vue || !canvas.clientWidth) return; const q = Math.min(2, devicePixelRatio || 1); canvas.width = canvas.clientWidth * q; canvas.height = canvas.clientHeight * q; ctx.fillStyle = "#F4F4F1"; ctx.fillRect(0, 0, canvas.width, canvas.height); ctx.scale(q, q); canvas.style.opacity = 1;
     for (const [p, c] of facettes(t.liste, t.vue.oeil, t.ecran)) { ctx.beginPath(); p.forEach((x, i) => (i ? ctx.lineTo(...x) : ctx.moveTo(...x))); ctx.closePath(); ctx.fillStyle = `rgb(${c})`; ctx.fill(); ctx.lineWidth = 0.6; ctx.strokeStyle = "rgb(33 26 20 / .35)"; ctx.stroke(); }
   };
   t.scene = (b) => { t.liste = b; t.relancer(); }; t.cadrer = (v) => { t.poser(v); t.relancer(); }; t.relancer(); return t;
@@ -150,6 +150,7 @@ export function atelierRendu() {
   cv.addEventListener("webglcontextlost", secours);
   function toile(canvas, { passes = 72, pixels = 1.1e6 } = {}) {
     const ctx = canvas.getContext("2d", { alpha: false }), t = Object.assign(base(canvas), { passes, visible: false, blocs: 0 });
+    canvas.style.opacity = 0; // une toile opaque est noire tant que rien n'y est dessiné
     t.scene = (blocs) => { t.liste = blocs; const L = Math.max(1, blocs.length), d = new Float32Array(L * 16); blocs.forEach((x, i) => d.set(x.d, i * 16)); t.blocs = blocs.length; if (t.D) gl.deleteTexture(t.D); t.D = texture(4, L, gl.RGBA32F, gl.RGBA, gl.FLOAT, d); t.min = [0, 1, 2].map((k) => Math.min(...blocs.map((x) => x.min[k])) - 0.01); t.max = [0, 1, 2].map((k) => Math.max(...blocs.map((x) => x.max[k])) + 0.01); t.n = 0; lancer(); };
     t.cadrer = (v) => { t.poser(v); t.n = 0; lancer(); };
     t.taille = () => { const r = canvas.getBoundingClientRect(), q = Math.min(devicePixelRatio || 1, 2, Math.sqrt(pixels / Math.max(1, r.width * r.height))), w = Math.max(1, Math.round(r.width * q)), h = Math.max(1, Math.round(r.height * q)); if (w === t.w && h === t.h) return; t.w = w; t.h = h; canvas.width = w; canvas.height = h; if (t.S) { gl.deleteTexture(t.S); gl.deleteFramebuffer(t.fb); } t.S = texture(w, h, gl.RGBA16F, gl.RGBA, gl.HALF_FLOAT, null); t.fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, t.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t.S, 0); t.n = 0; };
@@ -159,7 +160,7 @@ export function atelierRendu() {
       gl.useProgram(P); gl.bindTexture(gl.TEXTURE_2D, t.D); gl.uniform1i(U(P, "N"), t.blocs); gl.uniform2f(U(P, "res"), t.w, t.h); gl.uniform2fv(U(P, "dec"), v.dec); gl.uniform3fv(U(P, "O"), v.oeil); gl.uniform3fv(U(P, "bmin"), t.min); gl.uniform3fv(U(P, "bmax"), t.max); gl.uniform3fv(U(P, "Ld"), v.lumiere); gl.uniform3fv(U(P, "fond"), v.fond); gl.uniformMatrix3fv(U(P, "B"), false, t.B); gl.uniform1f(U(P, "foc"), v.focale); gl.uniform1f(U(P, "sol"), v.sol); gl.uniform1f(U(P, "mur"), v.mur); gl.uniform1f(U(P, "px"), (2 * dist) / (v.focale * t.h));
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); for (let i = 0; i < combien; i++) { gl.uniform1i(U(P, "F"), t.n++); gl.drawArrays(gl.TRIANGLES, 0, 3); }
       gl.disable(gl.BLEND); gl.bindFramebuffer(gl.FRAMEBUFFER, null); if (cv.width < t.w || cv.height < t.h) { cv.width = Math.max(cv.width, t.w); cv.height = Math.max(cv.height, t.h); }
-      gl.viewport(0, 0, t.w, t.h); gl.useProgram(A); gl.bindTexture(gl.TEXTURE_2D, t.S); gl.uniform1f(U(A, "n"), t.n); gl.uniform3fv(U(A, "fond"), v.fond); gl.drawArrays(gl.TRIANGLES, 0, 3); ctx.drawImage(cv, 0, cv.height - t.h, t.w, t.h, 0, 0, t.w, t.h);
+      gl.viewport(0, 0, t.w, t.h); gl.useProgram(A); gl.bindTexture(gl.TEXTURE_2D, t.S); gl.uniform1f(U(A, "n"), t.n); gl.uniform3fv(U(A, "fond"), v.fond); gl.drawArrays(gl.TRIANGLES, 0, 3); ctx.drawImage(cv, 0, cv.height - t.h, t.w, t.h, 0, 0, t.w, t.h); canvas.style.opacity = 1;
     };
     t.relancer = () => { t.n = 0; lancer(); };
     new IntersectionObserver((e) => { t.visible = e.at(-1).isIntersecting; lancer(); }, { rootMargin: "300px" }).observe(canvas); toiles.add(t); return mort ? simplifier(t) : t;
