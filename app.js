@@ -97,7 +97,7 @@ function dessiner() {
   }).join("");
 }
 for (const [i, k] of Object.entries(CURSEURS)) $("#" + i).addEventListener("input", (e) => { c[k] = e.target.value * 10; maj(); });
-$("#biblio").addEventListener("click", (e) => { const b = e.target.closest("[data-pas]"); if (!b) return; const k = b.dataset.pas, v = c[k] + +b.dataset.d; if (v < 1) return; if (b.getAttribute("aria-disabled") === "true") { alerte.hidden = false; alerte.textContent = k === "col" ? (v > 6 ? "Six colonnes au plus dans cet outil." : `${v} colonnes demandent au moins ${nb((v * 272 + 22) / 10)} cm de large.`) : v > 10 ? "Dix tablettes par colonne au plus dans cet outil." : `Il faut 160 mm entre deux tablettes : ${c.tab} par colonne au plus à cette hauteur.`; return; } c[k] = v; maj(); });
+$("#biblio").addEventListener("click", (e) => { const b = e.target.closest("[data-pas]"); if (!b) return; const k = b.dataset.pas, v = c[k] + +b.dataset.d; if (v < 1) return; if (b.getAttribute("aria-disabled") === "true") { alerte.hidden = false; alerte.textContent = k === "col" ? (v > 6 ? "Six colonnes au plus dans cet outil." : `${v} colonnes demandent au moins ${nb(Math.ceil((v * 272 + 22) / 10))} cm de large.`) : v > 10 ? "Dix tablettes par colonne au plus dans cet outil." : `Il faut 160 mm entre deux tablettes : ${c.tab} par colonne au plus à cette hauteur.`; return; } c[k] = v; maj(); });
 $("#portes").addEventListener("change", (e) => { c.portes = e.target.checked; maj(); });
 $("#livres").addEventListener("change", (e) => { decor = e.target.checked; dessiner(); });
 for (const i of $$('input[name="essence"]')) i.addEventListener("change", () => { c.essence = i.value; maj(); });
