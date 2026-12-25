@@ -133,8 +133,13 @@ let att, lar = innerWidth; addEventListener("resize", () => { clearTimeout(att);
 { // Jours ouvrables à venir, fériés vaudois exclus
   const paques = (a) => { const g = a % 19, s = Math.floor(a / 100), h = (s - Math.floor(s / 4) - Math.floor((8 * s + 13) / 25) + 19 * g + 15) % 30, i = h - Math.floor(h / 28) * (1 - Math.floor(29 / (h + 1)) * Math.floor((21 - g) / 11)), j = (a + Math.floor(a / 4) + i + 2 - s + Math.floor(s / 4)) % 7, l = i - j, m = 3 + Math.floor((l + 40) / 44); return new Date(a, m - 1, l + 28 - 31 * Math.floor(m / 4)); };
   const ferie = (d) => { const p = Math.round((new Date(d.getFullYear(), d.getMonth(), d.getDate()) - paques(d.getFullYear())) / 864e5), q = `${d.getDate()}.${d.getMonth() + 1}`; return ["1.1", "2.1", "1.8", "25.12"].includes(q) || [-2, 1, 39, 50].includes(p) || (d.getMonth() === 8 && d.getDay() === 1 && d.getDate() > 15 && d.getDate() < 23); };
-  const f = new Intl.DateTimeFormat("fr-CH", { weekday: "long", day: "numeric", month: "long" }), d = new Date(); d.setDate(d.getDate() + 1);
-  for (let n = 0; n < 12; d.setDate(d.getDate() + 1)) { if (d.getDay() % 6 === 0 || ferie(d)) continue; n++; const t = f.format(d).replace(/ 1 /, " 1er "); $("#d-jour").add(new Option(t[0].toUpperCase() + t.slice(1))); }
+  const f = new Intl.DateTimeFormat("fr-CH", { weekday: "long", day: "numeric", month: "long" }); let vu = "";
+  const proposer = () => { // refait au changement de jour, si la page reste ouverte
+    const d = new Date(), s = $("#d-jour"), choix = s.value; if (d.toDateString() === vu) return; vu = d.toDateString(); s.length = 1; d.setDate(d.getDate() + 1);
+    for (let n = 0; n < 12; d.setDate(d.getDate() + 1)) { if (d.getDay() % 6 === 0 || ferie(d)) continue; n++; const t = f.format(d).replace(/ 1 /, " 1er "); s.add(new Option(t[0].toUpperCase() + t.slice(1))); }
+    s.value = choix; if (s.selectedIndex < 0) s.selectedIndex = 0;
+  };
+  proposer(); setInterval(proposer, 60000); document.addEventListener("visibilitychange", proposer);
 }
 const form = $("#demande"), relu = $("#relu");
 const REGLES = { lieu: [(v) => v.length > 1, "Indiquez la localité du chantier."], nom: [(v) => v.length > 1, "Indiquez un nom."], contact: [(v) => /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(v) || (/^[+\d\s()./-]+$/.test(v) && v.replace(/\D/g, "").length >= 9), "Indiquez un numéro complet ou un courriel valable."] };
