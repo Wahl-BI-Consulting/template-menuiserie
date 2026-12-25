@@ -59,7 +59,7 @@ function maj(sauver = true, avis = []) {
   const { nom, rho } = ESSENCES[c.essence], bois = nom.toLowerCase(), place = placer(); D = debit(c, rho);
   for (const [i, k] of Object.entries(CURSEURS)) { $("#" + i).value = c[k] / 10; $(`#${i}-v`).textContent = c[k] / 10 + " cm"; } $("#col").textContent = c.col; $("#tab").textContent = c.tab; $("#portes").checked = c.portes; $(`input[name="essence"][value="${c.essence}"]`).checked = true;
   for (const b of $$("[data-pas]")) { const k = b.dataset.pas, v = c[k] + +b.dataset.d; b.setAttribute("aria-disabled", v < 1 || v > (k === "col" ? colMax() : tabMax())); }
-  const vide = niveaux(c).hc; $("#vide").textContent = `Cases de ${cm(D.portee).replace(" cm", "")} × ${cm(vide)} de haut : un A4 debout (29,7 cm) ${vide >= 305 ? "y entre" : "n’y entre pas"}.`;
+  const vide = niveaux(c).hc; $("#vide").textContent = `Cases de ${cm(D.portee).replace(" cm", "")} × ${cm(vide)} de haut : un A4 debout (29,7 cm) ${vide >= 305 ? "y entre" : vide >= 297 ? "y entre tout juste" : "n’y entre pas"}.`;
   $("#place").textContent = `${place.libre} ${c.H > c.plaf ? "" : place.lever}`;
   avis.push(...place.avis);
   if (D.portee > 900) { let n = c.col; while (n < colMax() && (c.L - (n + 1) * 22) / n > 900) n++; avis.push([`Portée de ${fr(D.portee)} mm : au-delà de 900 mm, une tablette de 22 mm fléchit sous les livres.`, n !== c.col && `Passer à ${n} colonnes`, () => (c.col = n)]); }
