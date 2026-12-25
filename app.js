@@ -27,7 +27,7 @@ R.quand(() => {
 ouv.addEventListener("input", () => { cancelAnimationFrame(anim); poser(ouv.value / 20); ouv.setAttribute("aria-valuetext", +ouv.value ? `ouvert de ${nb(ouv.value / 20, 1)} cm` : "fermé"); });
 
 /* ---------- Bibliothèque ---------- */
-const c = { L: 2400, H: 2200, P: 320, col: 3, tab: 5, portes: true, essence: "chene", mur: 4000, plaf: 2500 }; let decor = true, cote = -0.62, D;
+const c = { L: 2400, H: 2200, P: 320, col: 3, tab: 5, portes: true, essence: "chene", mur: 4000, plaf: 2500 }; const DEPART = { ...c }; let decor = true, cote = -0.62, D;
 const CURSEURS = { larg: "L", haut: "H", prof: "P", mur: "mur", plaf: "plaf" };
 const meuble = R.toile($("#meuble"), { passes: 90, pixels }), svg = $("#cotes"), alerte = $("#alerte"), cm = (x) => fr(x / 10) + " cm";
 const colMax = () => Math.min(6, Math.floor((c.L - 22) / 272)); // 250 mm de large au moins
@@ -39,7 +39,8 @@ function relire() {
   if (!location.hash.startsWith(DEBUT)) return null;
   const m = /^(\d{2,3})-(\d{2,3})-(\d{2})-(\d)-(\d{1,2})-(portes|ouvert)-([a-z]+)-(\d{3})-(\d{3})$/.exec(location.hash.slice(DEBUT.length)); if (!m || !Object.hasOwn(ESSENCES, m[7])) return false;
   const borne = (id, v) => { const i = $("#" + id); return Math.min(+i.max, Math.max(+i.min, +v)) * 10; };
-  Object.assign(c, { L: borne("larg", m[1]), H: borne("haut", m[2]), P: borne("prof", m[3]), col: Math.max(1, +m[4]), tab: Math.max(1, +m[5]), portes: m[6] === "portes", essence: m[7], mur: borne("mur", m[8]), plaf: borne("plaf", m[9]) }); return true;
+  Object.assign(c, { L: borne("larg", m[1]), H: borne("haut", m[2]), P: borne("prof", m[3]), col: Math.max(1, +m[4]), tab: Math.max(1, +m[5]), portes: m[6] === "portes", essence: m[7], mur: borne("mur", m[8]), plaf: borne("plaf", m[9]) });
+  return [c.L / 10, c.H / 10, c.P / 10, Math.min(6, c.col), Math.min(10, c.tab), m[6], m[7], c.mur / 10, c.plaf / 10].every((v, i) => v == m[i + 1]) ? "juste" : "borné";
 }
 let noter; const retenir = () => { clearTimeout(noter); noter = setTimeout(() => history.replaceState(null, "", adresse()), 400); };
 
@@ -116,7 +117,7 @@ $("#lien").addEventListener("click", async () => {
   try { await navigator.clipboard.writeText(url); dit.textContent = "Lien copié. Il rouvre ce meuble avec les mêmes cotes."; }
   catch { dit.textContent = "Lien à copier :"; lu.value = url; lu.hidden = false; lu.focus(); lu.select(); }
 });
-const ouvrirLien = () => { const r = relire(); if (r === null) return; maj(r, r ? [] : [["Ce lien est incomplet : voici la bibliothèque de départ."]]); $("#dessiner").scrollIntoView({ behavior: "instant" }); };
+const ouvrirLien = () => { const r = relire(); if (r === null) return; if (!r) Object.assign(c, DEPART); maj(!!r, r === "juste" ? [] : [[r ? "Ce lien sortait des limites de l’outil : les cotes ont été ramenées au possible." : "Ce lien est incomplet : voici la bibliothèque de départ."]]); $("#dessiner").scrollIntoView({ behavior: "instant" }); };
 addEventListener("hashchange", ouvrirLien);
 
 /* ---------- Échantillons, planches et ouvrages ---------- */
