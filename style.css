@@ -276,6 +276,12 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 32px; border: 2px s
 @media (min-width: 760px) and (max-height: 700px) { .ouvrir p { display: none; } }
 
 /* Papier : une page A4, la feuille d'atelier seule */
+/* Couleurs forcées par le système : les choix et les curseurs restent visibles */
+@media (forced-colors: active) {
+  .essences-choix input:checked ~ canvas { outline: 4px solid Highlight; outline-offset: 2px; }
+  .cotes-vue [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+  input[type="range"]::-webkit-slider-runnable-track { border: 1px solid CanvasText; }
+}
 @page { size: A4 portrait; margin: 10mm; }
 @media print {
   .js body:has(.feuille) :is(.saut, .demo, .tete, .pied, .dessin-titre, .poste, .gestes, main > section:not(.dessin)), .js #f-ecran { display: none; }
