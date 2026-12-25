@@ -276,6 +276,9 @@ input[type="range"]::-moz-range-thumb { width: 10px; height: 32px; border: 2px s
 @media (min-width: 760px) and (max-height: 700px) { .ouvrir p { display: none; } }
 
 /* Papier : une page A4, la feuille d'atelier seule */
+/* Texte agrandi dans le navigateur : ces largeurs en em ne sont jamais atteintes à la taille normale */
+@media (min-width: 760px) and (max-width: 47.4em), (min-width: 1000px) and (max-width: 62.4em) { .tete, .tete nav { flex-wrap: wrap; } .feuille { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 18.9em) { h1, h2, .f-titre, .debit th, .essences-choix span { hyphens: auto; } h1, h2, .f-titre, .essences-choix span { overflow-wrap: anywhere; } .debit :is(th, td) { font-size: .8rem; padding-left: 5px; } }
 /* Couleurs forcées par le système : les choix et les curseurs restent visibles */
 @media (forced-colors: active) {
   .essences-choix input:checked ~ canvas { outline: 4px solid Highlight; outline-offset: 2px; }
