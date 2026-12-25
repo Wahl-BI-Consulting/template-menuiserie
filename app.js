@@ -34,7 +34,7 @@ const colMax = () => Math.min(6, Math.floor((c.L - 22) / 272)); // 250 mm de lar
 const tabMax = () => { const h = c.H - 124 - (c.portes ? niveaux(c).corps : 0); return Math.min(10, Math.max(1, Math.floor((h - 160) / 182) + (c.portes ? 1 : 0))); }; // 160 mm entre deux tablettes
 
 /* Le lien : toute la composition tient dans l'adresse, relue avec les mêmes bornes que les curseurs. */
-const DEBUT = "#meuble=", adresse = () => location.href.split("#")[0] + DEBUT + [c.L / 10, c.H / 10, c.P / 10, c.col, c.tab, c.portes ? "portes" : "ouvert", c.essence, c.mur / 10, c.plaf / 10].join("-");
+const DEBUT = "#meuble=", adresse = () => location.origin + location.pathname + DEBUT + [c.L / 10, c.H / 10, c.P / 10, c.col, c.tab, c.portes ? "portes" : "ouvert", c.essence, c.mur / 10, c.plaf / 10].join("-");
 function relire() {
   if (!location.hash.startsWith(DEBUT)) return null;
   const m = /^(\d{2,3})-(\d{2,3})-(\d{2})-(\d)-(\d{1,2})-(portes|ouvert)-([a-z]+)-(\d{3})-(\d{3})$/.exec(location.hash.slice(DEBUT.length)); if (!m || !Object.hasOwn(ESSENCES, m[7])) return false;
